@@ -1,12 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-11-30)
 
 ### Fixed
 
 - Revoking a certificate no longer ignores a failed delete of the stored PDF: `revoke()` still saves and announces the revocation, then throws, and revoking again retries the cleanup. `Certificates::revoke()` can now throw a `RuntimeException` for that case; the Control Panel shows an error message instead of the success one.
 - A stored PDF that cannot be read or is empty is rendered again instead of being served as an empty download.
 - A rendered PDF that cannot be stored is logged as an error instead of failing silently.
+- An owner whose email address is empty or only whitespace is no longer sent a certificate mail. The warning log now also carries the certificate ID.
+
+### Changed
+
+- A certificate issued while no current brand can be resolved is still issued without a brand handle, but the case is now logged as a warning with the subject, the course and the exception.
+- A certificate that fails to issue after course completion is logged as an error, naming `certificates:issue --backfill` as the way to issue it afterwards.
+
+### Upgrading
+
+- Minor, not patch: `Certificates::revoke()` can now throw a `RuntimeException`. Code that calls it outside the Control Panel and does not catch it will see that exception when the stored PDF cannot be deleted.
+- No migration, no new config key. One new translation key (`revoked_cleanup_failed`) in `resources/lang/de/cp.php` and `resources/lang/en/cp.php`. The Control-Panel bundle is unchanged.
 
 ## 0.1.9 (2026-11-16)
 
